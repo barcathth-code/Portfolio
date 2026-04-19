@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Portfolio Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#111827;font-size:14px}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+h1{font-size:19px;font-weight:700;margin-bottom:2px}
+.sub{font-size:11px;color:#6b7280;font-family:monospace;margin-bottom:12px;min-height:16px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:12px}
+.card{background:#f3f4f6;border-radius:8px;border:1px solid #e5e7eb;padding:10px 12px}
+.clbl{font-size:10px;color:#6b7280;margin-bottom:3px}
+.cval{font-size:14px;font-weight:700;font-family:monospace;line-height:1.4}
+.csub{font-size:10px;color:#9ca3af;font-family:monospace;margin-top:1px}
+.toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap}
+button{padding:6px 12px;font-size:12px;font-weight:600;border-radius:6px;cursor:pointer;border:1px solid;transition:all .12s}
+button:disabled{opacity:.5;cursor:not-allowed}
+.bp{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.bs{background:#fff;color:#374151;border-color:#d1d5db}
+.bs:hover{background:#f9fafb}
+.ton{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.toff{background:#fff;color:#374151;border-color:#d1d5db}
+.toff:hover{background:#f9fafb}
+input,select{width:100%;padding:6px 8px;font-size:12px;font-family:monospace;border:1px solid #d1d5db;border-radius:6px;color:#111827;outline:none}
+input:focus,select:focus{border-color:#3b82f6}
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid #e5e7eb}
+table{width:100%;border-collapse:collapse}
+thead tr{background:#f9fafb}
+th{padding:7px 9px;font-size:11px;font-weight:600;color:#374151;border-bottom:2px solid #d1d5db;white-space:nowrap;cursor:pointer;user-select:none;text-align:right}
+th.L{text-align:left}
+td{padding:6px 9px;font-size:12px;font-family:monospace;border-bottom:1px solid #e5e7eb;white-space:nowrap;text-align:right;color:#111827}
+td.L{text-align:left;font-weight:600}
+tr.dr:hover td{background:#f9fafb}
+tr.cash-r td{background:#f9fafb;color:#6b7280;font-weight:400}
+tr.tot-r td{background:#f3f4f6;font-weight:700;border-top:2px solid #9ca3af}
+.g{color:#059669;font-weight:600}.r{color:#dc2626;font-weight:600}
+.badge{font-size:9px;padding:1px 5px;border-radius:3px;font-family:sans-serif;font-weight:700;margin-left:4px;vertical-align:middle}
+.us-b{background:#dbeafe;color:#1e40af}.kw-b{background:#fce7f3;color:#9d174d}
+.h1-b{background:#e0e7ff;color:#3730a3}.h2-b{background:#ecfdf5;color:#065f46}
+.banner{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;margin-bottom:12px}
+.mpanel{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:14px;margin-bottom:12px;display:none}
+.mpanel h3{font-size:13px;font-weight:700;color:#92400e;margin-bottom:8px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px;margin-bottom:10px}
+.mfield label{display:block;font-size:10px;color:#6b7280;margin-bottom:2px}
+.mfield input{font-size:11px;padding:4px 6px}
+.panel{background:#fff;border-radius:8px;border:1px solid #e5e7eb;padding:16px}
+.panel h2{font-size:13px;font-weight:700;margin-bottom:11px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:11px;color:#6b7280;margin-bottom:3px}
+.ibox{font-size:11px;font-family:monospace;background:#f3f4f6;border-radius:6px;padding:5px 8px;margin-bottom:9px;color:#374151}
+.mok{font-size:12px;color:#059669;margin-bottom:7px}.merr{font-size:12px;color:#dc2626;margin-bottom:7px}
+.act-row{display:flex;gap:8px;margin-bottom:11px}
+.abtn{flex:1;padding:6px;font-size:12px;font-weight:600;border-radius:6px;cursor:pointer;border:1px solid}
+.abuy{background:#dcfce7;color:#166534;border-color:#86efac}
+.asell{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.aoff{background:#fff;color:#9ca3af;border-color:#e5e7eb}
+.mtag{font-size:9px;color:#d97706;margin-left:2px}
+.status-ok{color:#059669}.status-fail{color:#dc2626}.status-load{color:#2563eb}
+.hosting-box{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:14px;margin-bottom:12px}
+.hosting-box h3{font-size:13px;font-weight:700;color:#166534;margin-bottom:8px}
+.hosting-box ol{padding-left:18px;font-size:12px;color:#166534;line-height:1.8}
+.hosting-box a{color:#1d4ed8}
+.ticker{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.ticker.live{background:#059669;animation:pulse 2s infinite}
+.ticker.stale{background:#9ca3af}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr)}.fgrid{grid-template-columns:1fr}}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>📊 Portfolio Dashboard</h1>
+<div class="sub" id="sub">로딩 중…</div>
+
+<!-- Hosting Guide (shown once) -->
+<div class="hosting-box" id="hostingBox" style="display:none">
+  <h3>📱 모바일에서 실시간 시세를 보려면 — Netlify 무료 호스팅 (1분)</h3>
+  <ol>
+    <li><a href="https://app.netlify.com/drop" target="_blank">app.netlify.com/drop</a> 접속</li>
+    <li>이 HTML 파일을 페이지에 드래그 앤 드롭</li>
+    <li>생성된 <code>https://xxxx.netlify.app</code> URL을 모바일 홈화면에 추가</li>
+    <li>이후 파일 수정 시 같은 방법으로 재업로드</li>
+  </ol>
+  <button class="bs" style="margin-top:8px;font-size:11px;padding:4px 10px" onclick="document.getElementById('hostingBox').style.display='none';localStorage.setItem('hostingHidden','1')">닫기</button>
+</div>
+
+<!-- Key Banner -->
+<div class="banner" id="keyBanner" style="display:none">
+  <b style="font-size:13px;color:#1e40af">📡 미국 주식 실시간 시세: Finnhub API 키 필요</b>
+  <div style="font-size:11px;color:#1d4ed8;margin:5px 0">finnhub.io → 무료 회원가입 → API Key 복사</div>
+  <div style="display:flex;gap:8px;margin-top:7px">
+    <input type="password" id="k0" placeholder="Finnhub API 키" style="flex:1">
+    <button class="bp" onclick="saveKey()">저장 &amp; 로드</button>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <button class="bp" id="rfBtn" onclick="doRefresh()">⟳ 새로고침</button>
+  <span style="font-size:11px;color:#6b7280" id="autoTick"></span>
+  <button class="bs" onclick="toggleManual()">✎ 수동 입력</button>
+  <button class="bs" onclick="toggleKeyEdit()">🔑 US 키</button>
+  <div id="kRow" style="display:none;gap:6px;min-width:260px">
+    <input type="password" id="k1" placeholder="Finnhub API 키" style="flex:1">
+    <button class="bp" onclick="saveKey()">저장</button>
+  </div>
+</div>
+
+<!-- Manual -->
+<div class="mpanel" id="mpanel">
+  <h3>✎ 수동 시세 입력</h3>
+  <div style="font-size:11px;color:#92400e;margin-bottom:8px">한국: 원 단위 / 미국: USD. 빈 칸은 기존 값 유지.</div>
+  <div class="mgrid" id="mgrid"></div>
+  <div style="display:flex;gap:10px;align-items:flex-end">
+    <div class="mfield" style="flex:1"><label>USD/KRW 환율</label><input type="number" id="mFx" placeholder="1390"></div>
+    <button class="bp" style="background:#d97706;border-color:#d97706;white-space:nowrap" onclick="applyManual()">반영</button>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="cards">
+  <div class="card"><div class="clbl">🌏 총 자산 (KRW)</div><div class="cval" id="c0">—</div></div>
+  <div class="card"><div class="clbl">🇺🇸 미국 자산</div><div class="cval" id="c1u">—</div><div class="csub" id="c1k">—</div></div>
+  <div class="card"><div class="clbl">🇰🇷 한국 자산 (KRW)</div><div class="cval" id="c2">—</div></div>
+  <div class="card"><div class="clbl">총 손익 (KRW)</div><div class="cval" id="c3">—</div></div>
+  <div class="card"><div class="clbl">USD/KRW · 수익률</div><div class="cval" id="c4u">—</div><div class="csub" id="c4p">—</div></div>
+</div>
+
+<!-- Market Tabs -->
+<div class="tabs" id="mktTabs">
+  <button class="ton" data-t="all" onclick="setMkt('all')">🌏 통합</button>
+  <button class="toff" data-t="us"  onclick="setMkt('us')">🇺🇸 미국</button>
+  <button class="toff" data-t="kr"  onclick="setMkt('kr')">🇰🇷 한국 통합</button>
+  <button class="toff" data-t="kw"  onclick="setMkt('kw')">키움</button>
+  <button class="toff" data-t="h1"  onclick="setMkt('h1')">한투①</button>
+  <button class="toff" data-t="h2"  onclick="setMkt('h2')">한투②</button>
+</div>
+
+<!-- View Tabs -->
+<div class="tabs">
+  <button class="ton" id="tv0" onclick="setView('port')">포트폴리오</button>
+  <button class="toff" id="tv1" onclick="setView('trade')">거래 입력</button>
+</div>
+
+<!-- Portfolio -->
+<div id="portView">
+  <div class="tbl-wrap">
+    <table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+</div>
+
+<!-- Trade -->
+<div id="tradeView" style="display:none">
+  <div class="fgrid">
+    <div class="panel">
+      <h2>거래 입력</h2>
+      <div class="field"><label>계좌</label>
+        <select id="tAcct" onchange="calcSum()">
+          <option value="us">🇺🇸 미국 (USD)</option>
+          <option value="kw">🇰🇷 키움 5851-0090</option>
+          <option value="h1">🇰🇷 한투 38083150-010</option>
+          <option value="h2">🇰🇷 한투 38011760-010</option>
+        </select>
+      </div>
+      <div class="act-row">
+        <button class="abtn abuy" id="aBuy" onclick="setAct('BUY')">매수</button>
+        <button class="abtn aoff" id="aSell" onclick="setAct('SELL')">매도</button>
+      </div>
+      <div class="field"><label>종목명 (한국)</label><input type="text" id="tName" placeholder="삼성전자"></div>
+      <div class="field"><label>심볼 (US: AAPL / KR: 005930.KS)</label><input type="text" id="tSym" placeholder="AAPL" oninput="this.value=this.value.toUpperCase()"></div>
+      <div class="field"><label>수량</label><input type="number" id="tQty" placeholder="0" oninput="calcSum()"></div>
+      <div class="field"><label>단가</label><input type="number" id="tPx" placeholder="0" oninput="calcSum()"></div>
+      <div class="ibox" id="tSum" style="display:none"></div>
+      <div id="tMsg"></div>
+      <button class="bp" style="width:100%;padding:8px" onclick="doTrade()">거래 반영</button>
+    </div>
+    <div class="panel">
+      <h2>현금 / 예수금 수정</h2>
+      <div class="field"><label>계좌</label>
+        <select id="cAcct" onchange="renderCashInfo()">
+          <option value="us">🇺🇸 미국 (USD)</option>
+          <option value="kw">🇰🇷 키움</option>
+          <option value="h1">🇰🇷 한투①</option>
+          <option value="h2">🇰🇷 한투②</option>
+        </select>
+      </div>
+      <div class="ibox" id="cInfo">—</div>
+      <div class="field"><label>새 잔고</label><input type="number" id="cIn" placeholder="0"></div>
+      <button class="bs" style="width:100%;padding:8px;margin-bottom:12px" onclick="applyCash()">반영</button>
+      <p style="font-size:11px;color:#9ca3af;line-height:1.6;border-top:1px solid #f3f4f6;padding-top:11px">
+        KOSPI: 종목코드.KS / KOSDAQ: 종목코드.KQ
+      </p>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+// ═══════════════════════════════════════
+// INITIAL DATA
+// ═══════════════════════════════════════
+const INIT = {
+  us:{ label:'미국', badge:'us-b', cur:'USD', cash:10213.93, holdings:[
+    {name:'AAPL', sym:'AAPL', qty:30,  avg:120.31  },{name:'DPZ',  sym:'DPZ',  qty:10,  avg:400.36  },
+    {name:'ECL',  sym:'ECL',  qty:10,  avg:270.48  },{name:'GM',   sym:'GM',   qty:35,  avg:81.07   },
+    {name:'GOOGL',sym:'GOOGL',qty:35,  avg:315.3543},{name:'META', sym:'META', qty:40,  avg:424.20  },
+    {name:'NVDA', sym:'NVDA', qty:140, avg:47.4714 },{name:'PL',   sym:'PL',   qty:100, avg:25.60   },
+    {name:'PLTR', sym:'PLTR', qty:190, avg:43.6426 },{name:'SCHD', sym:'SCHD', qty:180, avg:29.5389 },
+    {name:'SOXL', sym:'SOXL', qty:10,  avg:68.87   },{name:'TQQQ', sym:'TQQQ', qty:20,  avg:57.66   },
+    {name:'TSLA', sym:'TSLA', qty:20,  avg:418.985 },{name:'URA',  sym:'URA',  qty:80,  avg:53.99   },
+    {name:'WEBL', sym:'WEBL', qty:80,  avg:39.9332 },
+  ]},
+  kw:{ label:'키움', badge:'kw-b', cur:'KRW', cash:221598, holdings:[
+    {name:'삼성전자', sym:'005930.KS',qty:119,avg:77254 },{name:'NAVER',   sym:'035420.KS',qty:10, avg:344900},
+    {name:'카카오',  sym:'035720.KS',qty:100,avg:80379 },{name:'DL이앤씨', sym:'375500.KS',qty:170,avg:62441 },
+  ]},
+  h1:{ label:'한투①', badge:'h1-b', cur:'KRW', cash:139559, holdings:[
+    {name:'SK하이닉스',    sym:'000660.KS',qty:20, avg:921250},{name:'현대차2우B',    sym:'005387.KS',qty:7,  avg:304000},
+    {name:'삼성전자',      sym:'005930.KS',qty:25, avg:185272},{name:'LS',            sym:'006260.KS',qty:50, avg:195796},
+    {name:'LS일렉트릭',    sym:'010120.KS',qty:90, avg:63400 },{name:'한국전력',      sym:'015760.KS',qty:200,avg:60700 },
+    {name:'두산에너빌리티',sym:'034020.KS',qty:100,avg:100500},{name:'LG전자',        sym:'066570.KS',qty:90, avg:118888},
+    {name:'HD현대일렉트릭',sym:'267260.KS',qty:11, avg:835127},
+  ]},
+  h2:{ label:'한투②', badge:'h2-b', cur:'KRW', cash:7347779, holdings:[
+    {name:'롯데정밀화학',sym:'004000.KS',qty:200,avg:54485 },
+    {name:'LS',          sym:'006260.KS',qty:30, avg:169571},
+    {name:'LS일렉트릭',  sym:'010120.KS',qty:100,avg:61536 },
+  ]}
+};
+
+const SK='taeho-v3', SK_KEY='taeho-finnhub-key';
+let S=JSON.parse(JSON.stringify(INIT));
+let PX={}, FX=null, API_KEY='';
+let curMkt='all', sortK='wt', sortD='desc', tradeA='BUY', keyOpen=false;
+let autoInterval=null, lastRefresh=null;
+
+// ─── Persist ─────────────────────────────────
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(SK)||'{}');if(d.S)S=d.S;if(d.P)PX=d.P;if(d.fx)FX=d.fx;}catch{}
+  API_KEY=localStorage.getItem(SK_KEY)||'';
+  if(!localStorage.getItem('hostingHidden'))document.getElementById('hostingBox').style.display='block';
+}
+function save(){try{localStorage.setItem(SK,JSON.stringify({S,P:PX,fx:FX}));}catch{}}
+
+// ═══════════════════════════════════════
+// FETCH — KR via Yahoo Finance (multiple fallback URLs)
+// ═══════════════════════════════════════
+async function fetchOneKR(sym){
+  const urls=[
+    `https://query2.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=1d`,
+    `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=1d`,
+    `https://query2.finance.yahoo.com/v7/finance/quote?symbols=${sym}`,
+    `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${sym}`,
+  ];
+  for(const url of urls){
+    try{
+      const r=await fetch(url,{signal:AbortSignal.timeout(6000),headers:{'Accept':'application/json'}});
+      if(!r.ok)continue;
+      const d=await r.json();
+      // v8 chart endpoint
+      const meta=d?.chart?.result?.[0]?.meta;
+      if(meta?.regularMarketPrice>0)return{sym,price:meta.regularMarketPrice,chg:meta.regularMarketChangePercent??null,src:'yahoo'};
+      // v7 quote endpoint
+      const q=d?.quoteResponse?.result?.[0];
+      if(q?.regularMarketPrice>0)return{sym,price:q.regularMarketPrice,chg:q.regularMarketChangePercent??null,src:'yahoo'};
+    }catch{}
+  }
+  return null;
+}
+
+async function fetchKR(){
+  const syms=[...new Set(['kw','h1','h2'].flatMap(k=>S[k].holdings.map(h=>h.sym)))];
+  // batch first (v7 quote), then individual fallback
+  try{
+    const batch=syms.join(',');
+    const urls=[
+      `https://query2.finance.yahoo.com/v7/finance/quote?symbols=${batch}&lang=en-US`,
+      `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${batch}&lang=en-US`,
+    ];
+    for(const url of urls){
+      try{
+        const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+        if(!r.ok)continue;
+        const d=await r.json();
+        if(d?.quoteResponse?.result?.length>0){
+          const p={};
+          d.quoteResponse.result.forEach(q=>{if(q?.regularMarketPrice>0)p[q.symbol]={price:q.regularMarketPrice,chg:q.regularMarketChangePercent??null,src:'yahoo'};});
+          if(Object.keys(p).length>0)return p;
+        }
+      }catch{}
+    }
+  }catch{}
+  // fallback: individual per-symbol
+  const results=await Promise.allSettled(syms.map(sym=>fetchOneKR(sym)));
+  const p={};
+  results.forEach(r=>{if(r.status==='fulfilled'&&r.value)p[r.value.sym]=r.value;});
+  return p;
+}
+
+async function fetchFX(){
+  try{const r=await fetch('https://open.er-api.com/v6/latest/USD',{signal:AbortSignal.timeout(5000)});const d=await r.json();if(d?.rates?.KRW)return d.rates.KRW;}catch{}
+  try{const r=await fetch('https://api.frankfurter.app/latest?from=USD&to=KRW',{signal:AbortSignal.timeout(5000)});const d=await r.json();if(d?.rates?.KRW)return d.rates.KRW;}catch{}
+  // fallback: naver finance style via allorigins
+  try{
+    const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://finance.naver.com/marketindex/'),{signal:AbortSignal.timeout(6000)});
+    const txt=await r.text();
+    const m=txt.match(/USD.*?([0-9,]+\.[0-9]+)/);
+    if(m){const v=parseFloat(m[1].replace(/,/g,''));if(v>900&&v<2000)return v;}
+  }catch{}
+  return null;
+}
+
+async function fetchUS(key){
+  const syms=[...new Set(S.us.holdings.map(h=>h.sym))];
+  const results=await Promise.allSettled(syms.map(sym=>
+    fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${key}`,{signal:AbortSignal.timeout(6000)})
+      .then(r=>r.json())
+      .then(d=>d?.c>0?{sym,price:d.c,chg:d.dp??null,src:'finnhub'}:null)
+      .catch(()=>null)
+  ));
+  const p={};results.forEach(r=>{if(r.status==='fulfilled'&&r.value)p[r.value.sym]=r.value;});
+  return p;
+}
+
+async function doRefresh(){
+  const btn=document.getElementById('rfBtn');
+  btn.disabled=true;btn.textContent='로딩 중…';
+  setSub('load','시세 로딩 중…');
+
+  const newFX=await fetchFX();if(newFX)FX=newFX;
+
+  setSub('load','🇰🇷 한국 시세 로딩…');
+  const krP=await fetchKR();
+  const krOk=Object.keys(krP).length>0;
+
+  let usOk=false,usP={};
+  if(API_KEY){
+    setSub('load','🇺🇸 미국 시세 로딩…');
+    usP=await fetchUS(API_KEY);
+    usOk=Object.keys(usP).length>0;
+  }
+
+  PX={...PX,...krP,...usP};
+  lastRefresh=new Date();
+
+  const flags=[];
+  const dot=s=>`<span class="ticker ${s==='ok'?'live':'stale'}"></span>`;
+  if(krOk)flags.push(dot('ok')+`KR ${Object.keys(krP).length}종목`);
+  else flags.push(dot('fail')+'KR 로드실패 → 수동입력');
+  if(API_KEY){if(usOk)flags.push(dot('ok')+`US ${Object.keys(usP).length}종목`);else flags.push(dot('fail')+'US Finnhub실패');}
+  else flags.push(dot('fail')+'US 키없음');
+  const fxStr=newFX?` · USD/KRW ${Math.round(newFX).toLocaleString()}`:'';
+  document.getElementById('sub').className='sub status-'+(krOk||usOk?'ok':'fail');
+  document.getElementById('sub').innerHTML=`${lastRefresh.toLocaleTimeString('ko-KR')}${fxStr} &nbsp;|&nbsp; ${flags.join(' &nbsp; ')}`;
+
+  save();render();
+  btn.disabled=false;btn.textContent='⟳ 새로고침';
+  updateAutoTick();
+}
+
+// ── Auto-refresh every 5 min ──
+function startAutoRefresh(){
+  if(autoInterval)clearInterval(autoInterval);
+  autoInterval=setInterval(()=>{doRefresh();},5*60*1000);
+}
+function updateAutoTick(){
+  const el=document.getElementById('autoTick');
+  if(!lastRefresh){el.textContent='';return;}
+  const sec=Math.round((Date.now()-lastRefresh)/1000);
+  el.textContent=sec<60?`${sec}초 전`:`${Math.floor(sec/60)}분 전`;
+}
+setInterval(updateAutoTick,10000);
+
+// ═══════════════════════════════════════
+// MANUAL
+// ═══════════════════════════════════════
+function applyManual(){
+  const allSyms=[...new Set(Object.values(S).flatMap(a=>a.holdings.map(h=>h.sym)))];
+  let n=0;
+  allSyms.forEach(sym=>{
+    const el=document.getElementById('m_'+sym.replace(/\./g,'_'));
+    const v=parseFloat(el?.value);
+    if(!isNaN(v)&&v>0){PX[sym]={price:v,chg:null,src:'manual'};n++;if(el)el.value='';}
+  });
+  const fxv=parseFloat(document.getElementById('mFx').value);
+  if(!isNaN(fxv)&&fxv>0){FX=fxv;document.getElementById('mFx').value='';}
+  if(n>0||!isNaN(fxv)){setSub('ok',`수동 입력 반영 (${n}종목)`);save();render();}
+}
+
+// ═══════════════════════════════════════
+// TRADE
+// ═══════════════════════════════════════
+function doTrade(){
+  const acct=document.getElementById('tAcct').value;
+  const sym=document.getElementById('tSym').value.trim().toUpperCase();
+  const name=document.getElementById('tName').value.trim()||sym;
+  const qty=parseFloat(document.getElementById('tQty').value);
+  const px=parseFloat(document.getElementById('tPx').value);
+  const msgEl=document.getElementById('tMsg');
+  if(!sym||isNaN(qty)||qty<=0||isNaN(px)||px<=0){msgEl.innerHTML='<div class="merr">모든 항목을 입력해주세요.</div>';return;}
+  const a=S[acct];
+  if(tradeA==='BUY'){
+    const i=a.holdings.findIndex(h=>h.sym===sym);
+    if(i>=0){const h=a.holdings[i];a.holdings[i]={...h,qty:h.qty+qty,avg:(h.avg*h.qty+px*qty)/(h.qty+qty)};}
+    else a.holdings.push({name,sym,qty,avg:px});
+    a.cash-=qty*px;
+    msgEl.innerHTML=`<div class="mok">${name} ${qty}주 ${a.cur==='KRW'?fK(px):fU(px)} 매수 완료</div>`;
+  } else {
+    const i=a.holdings.findIndex(h=>h.sym===sym);
+    if(i<0){msgEl.innerHTML=`<div class="merr">${sym} 미보유</div>`;return;}
+    if(qty>a.holdings[i].qty){msgEl.innerHTML=`<div class="merr">보유수량 초과 (${a.holdings[i].qty}주)</div>`;return;}
+    a.cash+=qty*px;
+    if(qty===a.holdings[i].qty)a.holdings.splice(i,1);
+    else a.holdings[i]={...a.holdings[i],qty:a.holdings[i].qty-qty};
+    msgEl.innerHTML=`<div class="mok">${name} ${qty}주 ${a.cur==='KRW'?fK(px):fU(px)} 매도 완료</div>`;
+  }
+  ['tName','tSym','tQty','tPx'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('tSum').style.display='none';
+  save();render();
+}
+function applyCash(){
+  const a=S[document.getElementById('cAcct').value];
+  const v=parseFloat(document.getElementById('cIn').value);
+  if(!isNaN(v)&&v>=0){a.cash=v;document.getElementById('cIn').value='';save();render();}
+}
+function renderCashInfo(){
+  const a=S[document.getElementById('cAcct').value];
+  document.getElementById('cInfo').textContent=`현재: ${a.cur==='KRW'?fK(a.cash):fU(a.cash)}`;
+}
+function calcSum(){
+  const q=parseFloat(document.getElementById('tQty').value);
+  const p=parseFloat(document.getElementById('tPx').value);
+  const el=document.getElementById('tSum');
+  if(!isNaN(q)&&q>0&&!isNaN(p)&&p>0){
+    const iKR=S[document.getElementById('tAcct').value].cur==='KRW';
+    el.style.display='block';
+    el.textContent='거래금액: '+(iKR?fK(q*p):fU(q*p))+(!iKR&&FX?'  /  '+fK(q*p*FX):'');
+  } else el.style.display='none';
+}
+
+// ═══════════════════════════════════════
+// ROWS
+// ═══════════════════════════════════════
+function getRows(keys){
+  const rows=[];
+  keys.forEach(k=>{
+    S[k].holdings.forEach(h=>{
+      const cp=PX[h.sym]?.price??null,chg=PX[h.sym]?.chg??null,src=PX[h.sym]?.src??null;
+      const p=cp??h.avg, mv=p*h.qty;
+      const mvKRW=S[k].cur==='USD'?(FX?mv*FX:null):mv;
+      const gain=cp!=null?(cp-h.avg)*h.qty:null;
+      const gainP=cp!=null?((cp-h.avg)/h.avg)*100:null;
+      rows.push({...h,cp,chg,src,mv,mvKRW,gain,gainP,wt:0,acctKey:k,acctLabel:S[k].label,badge:S[k].badge,cur:S[k].cur});
+    });
+  });
+  return rows;
+}
+function getMergedKR(){
+  const map={};
+  ['kw','h1','h2'].forEach(k=>{
+    S[k].holdings.forEach(h=>{
+      if(!map[h.sym])map[h.sym]={name:h.name,sym:h.sym,totalQty:0,totalCost:0};
+      map[h.sym].totalQty+=h.qty;map[h.sym].totalCost+=h.avg*h.qty;
+    });
+  });
+  return Object.values(map).map(m=>{
+    const avg=m.totalCost/m.totalQty;
+    const cp=PX[m.sym]?.price??null,chg=PX[m.sym]?.chg??null,src=PX[m.sym]?.src??null;
+    const p=cp??avg, mv=p*m.totalQty;
+    const gain=cp!=null?(cp-avg)*m.totalQty:null;
+    const gainP=cp!=null?((cp-avg)/avg)*100:null;
+    return{name:m.name,sym:m.sym,qty:m.totalQty,avg,cp,chg,src,mv,mvKRW:mv,gain,gainP,wt:0,cur:'KRW',badge:'',acctLabel:''};
+  });
+}
+function assignWeights(rows,cashKRW){
+  const tot=rows.reduce((s,r)=>s+(r.mvKRW!=null?r.mvKRW:(FX?r.mv*FX:r.mv)),0)+(cashKRW||0);
+  rows.forEach(r=>{const mv=r.mvKRW!=null?r.mvKRW:(FX?r.mv*FX:r.mv);r.wt=tot>0?(mv/tot)*100:0;});
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function render(){
+  const allKeys=['us','kw','h1','h2'],krKeys=['kw','h1','h2'];
+  const allRows=getRows(allKeys);
+  const allCashKRW=allKeys.reduce((s,k)=>s+(S[k].cur==='USD'?(FX?S[k].cash*FX:S[k].cash):S[k].cash),0);
+  const allMvKRW=allRows.reduce((s,r)=>s+(r.mvKRW!=null?r.mvKRW:(FX?r.mv*FX:r.mv)),0);
+  const grandKRW=allMvKRW+allCashKRW;
+  const usMvUSD=getRows(['us']).reduce((s,r)=>s+r.mv,0);
+  const usTotalUSD=usMvUSD+S.us.cash;
+  const usTotalKRW=FX?usTotalUSD*FX:null;
+  const krMvKRW=getRows(krKeys).reduce((s,r)=>s+r.mv,0);
+  const krCashKRW=krKeys.reduce((s,k)=>s+S[k].cash,0);
+  const krTotalKRW=krMvKRW+krCashKRW;
+  const hasPx=Object.keys(PX).length>0;
+  const allCostKRW=allRows.reduce((s,r)=>s+(r.cur==='USD'?(FX?r.avg*r.qty*FX:r.avg*r.qty):r.avg*r.qty),0);
+  const totGain=hasPx?allMvKRW-allCostKRW:null;
+  const totGainP=hasPx&&allCostKRW>0?((allMvKRW-allCostKRW)/allCostKRW)*100:null;
+
+  setText('c0',fK(grandKRW));
+  setText('c1u',fU(usTotalUSD,0));
+  setText('c1k',usTotalKRW?'≈ '+fK(usTotalKRW):'환율 로딩 중');
+  setText('c2',fK(krTotalKRW));
+  setVC('c3',fK(totGain),totGain);
+  setText('c4u',FX?Math.round(FX).toLocaleString()+'원':'—');
+  setVC('c4p',totGainP!=null?fPct(totGainP):'—',totGainP);
+
+  let rows,viewCashKRW;
+  if(curMkt==='all'){rows=getRows(allKeys);viewCashKRW=allCashKRW;}
+  else if(curMkt==='us'){rows=getRows(['us']);viewCashKRW=FX?S.us.cash*FX:S.us.cash;}
+  else if(curMkt==='kr'){rows=getMergedKR();viewCashKRW=krCashKRW;}
+  else{rows=getRows([curMkt]);viewCashKRW=S[curMkt].cur==='USD'?(FX?S[curMkt].cash*FX:S[curMkt].cash):S[curMkt].cash;}
+  assignWeights(rows,viewCashKRW);
+
+  rows.sort((a,b)=>{
+    let av=a[sortK],bv=b[sortK];
+    if(av==null&&bv==null)return 0;if(av==null)return 1;if(bv==null)return -1;
+    if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase();}
+    return sortD==='asc'?(av<bv?-1:av>bv?1:0):(av>bv?-1:av<bv?1:0);
+  });
+
+  const isAll=curMkt==='all',isUS=curMkt==='us';
+  const cols=[
+    ...(isAll?[{k:'acctLabel',l:'계좌',L:true}]:[]),
+    {k:'name',l:'종목',L:true},{k:'qty',l:'수량'},{k:'avg',l:'평균단가'},
+    {k:'cp',l:'현재가'},{k:'chg',l:'일간'},
+    {k:'mv',l:isUS?'평가금액 (USD)':'평가금액 (KRW)'},
+    ...(isAll?[{k:'mvKRW',l:'환산 (KRW)'}]:[]),
+    {k:'gain',l:isUS?'손익 (USD)':'손익 (KRW)'},{k:'gainP',l:'수익률'},{k:'wt',l:'비중'},
+  ];
+
+  document.getElementById('thead').innerHTML=cols.map(c=>
+    `<th class="${c.L?'L':''}" onclick="doSort('${c.k}')">${c.l}<span id="sa_${c.k}" style="margin-left:3px;color:#9ca3af;font-size:10px"></span></th>`
+  ).join('');
+  cols.forEach(c=>{const el=document.getElementById('sa_'+c.k);if(el)el.textContent=sortK===c.k?(sortD==='asc'?'↑':'↓'):'⇅';});
+
+  const viewMvKRW=rows.reduce((s,r)=>s+(r.mvKRW!=null?r.mvKRW:(FX?r.mv*FX:r.mv)),0);
+  const viewTotal=viewMvKRW+viewCashKRW;
+  const viewCost=rows.reduce((s,r)=>s+(r.cur==='USD'?(FX?r.avg*r.qty*FX:r.avg*r.qty):r.avg*r.qty),0);
+  const viewGain=hasPx?viewMvKRW-viewCost:null;
+  const viewGainP=hasPx&&viewCost>0?((viewMvKRW-viewCost)/viewCost)*100:null;
+  const fN=(v,cur)=>cur==='USD'?fU(v):fK(v);
+
+  document.getElementById('tbody').innerHTML=rows.map(r=>`
+    <tr class="dr">
+      ${isAll?`<td class="L"><span class="badge ${r.badge}">${r.acctLabel}</span></td>`:''}
+      <td class="L">${r.name}${r.src==='manual'?'<span class="mtag">✎</span>':r.src==='yahoo'?'<span style="font-size:9px;color:#059669;margin-left:2px">●</span>':r.src==='finnhub'?'<span style="font-size:9px;color:#2563eb;margin-left:2px">●</span>':''}</td>
+      <td>${r.qty.toLocaleString()}</td>
+      <td>${fN(r.avg,r.cur)}</td>
+      <td>${r.cp!=null?fN(r.cp,r.cur):'<span style="color:#9ca3af">—</span>'}</td>
+      <td class="${gc(r.chg)}">${r.chg!=null?(r.chg>0?'+':'')+r.chg.toFixed(2)+'%':'—'}</td>
+      <td>${fN(r.mv,r.cur)}</td>
+      ${isAll?`<td>${r.mvKRW!=null?fK(r.mvKRW):'<span style="color:#9ca3af">—</span>'}</td>`:''}
+      <td class="${gc(r.gain)}">${r.gain!=null?(r.gain>0?'+':'')+fN(r.gain,r.cur):'—'}</td>
+      <td class="${gc(r.gainP)}">${r.gainP!=null?(r.gainP>0?'+':'')+r.gainP.toFixed(2)+'%':'—'}</td>
+      <td>${r.wt.toFixed(1)}%</td>
+    </tr>
+  `).join('')+`
+    <tr class="cash-r">
+      ${isAll?'<td class="L">—</td>':''}
+      <td class="L">현금/예수금</td><td colspan="4" style="text-align:center">—</td>
+      <td>${isUS?fU(S.us.cash):fK(viewCashKRW)}</td>
+      ${isAll?'<td>—</td>':''}
+      <td>—</td><td>—</td>
+      <td>${viewTotal>0?((viewCashKRW/viewTotal)*100).toFixed(1)+'%':'—'}</td>
+    </tr>
+    <tr class="tot-r">
+      ${isAll?'<td class="L">TOTAL</td>':'<td class="L">TOTAL</td>'}
+      <td colspan="4">${!hasPx?'<span style="font-size:10px;font-weight:400;color:#9ca3af">(평단 기준)</span>':''}</td>
+      <td>${isUS?fU(usTotalUSD,0)+' <span style="font-size:10px;font-weight:400;color:#9ca3af">≈ '+fK(usTotalKRW)+'</span>':fK(viewTotal)}</td>
+      ${isAll?'<td>—</td>':''}
+      <td class="${gc(viewGain)}">${viewGain!=null?(viewGain>0?'+':'')+fK(viewGain):'—'}</td>
+      <td class="${gc(viewGainP)}">${viewGainP!=null?(viewGainP>0?'+':'')+viewGainP.toFixed(2)+'%':'—'}</td>
+      <td>100%</td>
+    </tr>
+  `;
+
+  // Manual grid
+  const seen=new Set();
+  const uniq=Object.values(S).flatMap(a=>a.holdings.map(h=>({...h,cur:a.cur}))).filter(h=>{if(seen.has(h.sym))return false;seen.add(h.sym);return true;});
+  document.getElementById('mgrid').innerHTML=uniq.map(h=>`
+    <div class="mfield">
+      <label>${h.name}${PX[h.sym]?.price?' ('+(h.cur==='KRW'?fK(PX[h.sym].price):fU(PX[h.sym].price))+')':''}</label>
+      <input type="number" id="m_${h.sym.replace(/\./g,'_')}" placeholder="${PX[h.sym]?.price?.toLocaleString()||'0'}">
+    </div>
+  `).join('');
+
+  renderCashInfo();
+  document.getElementById('keyBanner').style.display=API_KEY?'none':'block';
+}
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function fK(v){return v!=null?Math.round(v).toLocaleString('ko-KR')+'원':'—';}
+function fU(v,d=2){return v!=null?'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';}
+function fPct(v){return v!=null?(v>0?'+':'')+v.toFixed(2)+'%':'—';}
+function gc(v){return v==null?'':(v>0?'g':'r');}
+function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function setVC(id,html,v){const el=document.getElementById(id);if(el){el.innerHTML=html;el.className='cval '+(v==null?'':(v>0?'g':'r'));}}
+function setSub(t,m){const el=document.getElementById('sub');el.className='sub status-'+t;el.textContent=m;}
+function setAct(a){tradeA=a;document.getElementById('aBuy').className='abtn '+(a==='BUY'?'abuy':'aoff');document.getElementById('aSell').className='abtn '+(a==='SELL'?'asell':'aoff');}
+function doSort(k){if(sortK===k)sortD=sortD==='asc'?'desc':'asc';else{sortK=k;sortD='desc';}render();}
+function setMkt(m){curMkt=m;document.querySelectorAll('#mktTabs button').forEach(b=>b.className=b.dataset.t===m?'ton':'toff');render();}
+function setView(v){
+  document.getElementById('portView').style.display=v==='port'?'block':'none';
+  document.getElementById('tradeView').style.display=v==='trade'?'block':'none';
+  document.getElementById('tv0').className=v==='port'?'ton':'toff';
+  document.getElementById('tv1').className=v==='trade'?'ton':'toff';
+}
+function toggleManual(){const p=document.getElementById('mpanel');p.style.display=p.style.display==='block'?'none':'block';}
+function toggleKeyEdit(){keyOpen=!keyOpen;document.getElementById('kRow').style.display=keyOpen?'flex':'none';}
+function saveKey(){
+  const v=(document.getElementById('k0').value||document.getElementById('k1').value).trim();
+  if(v){API_KEY=v;localStorage.setItem(SK_KEY,v);['k0','k1'].forEach(id=>{document.getElementById(id).value='';});document.getElementById('keyBanner').style.display='none';keyOpen=false;document.getElementById('kRow').style.display='none';doRefresh();}
+}
+
+load();render();doRefresh();startAutoRefresh();
+</script>
+</body>
+</html>
